@@ -10,7 +10,7 @@ A chess study app that installs to a phone's home screen and works offline. Plai
 - `store.js`: saved players on the device, and the chess.com download
 - `scout.js`, `analyze.js`: reading games, comparing players, the Stockfish check (no page access, so they also run in Node)
 - `engine/`: Stockfish.js 19, run as a separate worker
-- `data/`: puzzles, explanations for wrong moves, and my own games for comparison
+- `data/`: puzzles, explanations for wrong moves, and my own games for comparison. `punish.json` lists the opponent mistakes at each position in the opening lines, with every good answer
 - `sw.js`: saves the app on the device. **Change `VERSION` whenever any file changes**, or phones keep the old copy. New files also go in its list.
 
 Opponents' games and reports stay on the phone. Don't commit them here.

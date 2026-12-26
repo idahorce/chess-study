@@ -63,3 +63,4 @@ a{color:inherit}
 .back{background:none;padding-left:0}#open h2{font-size:26px;margin-bottom:6px}#ot{min-height:112px;margin:12px 0 8px}#ot h3{margin-bottom:4px}#ot p{margin-bottom:4px}
 .ops{display:grid;gap:4px;margin:8px -10px 0}@media(min-width:760px){.ops{grid-template-columns:1fr 1fr}}.ops button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;text-align:left;background:none;padding:11px 10px;align-content:start;align-items:baseline}.ops span+span{color:var(--dim);font-size:14px;font-weight:400}.ops small{grid-column:1/-1;color:var(--dim);font-size:14px;font-weight:400}.ops i{grid-column:1/-1;height:6px;border-radius:3px;background:#57534d;display:flex;overflow:hidden}.ops b{background:var(--go)}.ops u{background:var(--mid)}.ops span.ok{color:var(--ok);font-size:14px}.ops span.due{color:#f0b35e}
 #open .back+h3{margin-bottom:10px}
+.ops button[aria-pressed=true]{background:var(--up)}.ops span.bl{color:var(--no)}

@@ -63,21 +63,27 @@ function gain(fen, line) {
   return q.length ? material(new Chess(q[q.length - 1].f), side) - start : 0;
 }
 
+// What a strong move does, in words. x is a search result, v its line from walk().
+export function idea(fen, x, v) {
+  const c = new Chess(fen), first = v[0], m = c.moves({ verbose: true }).find(z => uci(z) === first.u), after = new Chess(first.f), us = c.turn();
+  const hit = []; // valuable pieces the moved piece now attacks
+  for (const row of after.board()) for (const p of row) if (p && p.color !== us && (VAL[p.type] > VAL[m.piece] || p.type === 'k' || !after.isAttacked(p.square, p.color)) && p.type !== 'p' && after.attackers(p.square, us).includes(m.to)) hit.push(p.type);
+  const got = gain(fen, v), check = after.inCheck(), free = m.captured && !c.isAttacked(m.to, us === 'w' ? 'b' : 'w');
+  const text = mated(x) ? (x.mate === 1 ? 'It is checkmate.' : `It forces checkmate in ${x.mate}.`)
+    : (free ? `The ${NAME[m.captured]} on ${m.to} had no protection.` : hit.length > 1 ? `It attacks the ${hit.map(h => h === 'k' ? 'king' : NAME[h]).slice(0, 2).join(' and the ')} at the same time.` : check ? 'The check leaves them no time to fix their position.' : m.captured ? 'The capture works because of what follows.' : x.cp >= 200 ? 'A quiet move, and they are already in serious trouble.' : 'The strongest move here, and it keeps your advantage.')
+      + (got >= 1 ? ` The line wins ${list(got)}.` : '') + ` You end up ${about(x.cp)}.`;
+  return { m, hit, got, check, free, text };
+}
+
 // Turn a spot into a puzzle for the trainer, or null when there isn't one clear answer.
 export async function makePuzzle(s, engine, nodes, key, my = '') {
   const [x, y] = await engine.look(s.fen, { nodes, lines: 2 });
   if (!x || !y || x.cp < (s.mine ? -100 : 200) || win(x.cp) - win(y.cp) < 0.15 || (mated(x) && mated(y) && y.mate > 0)) return null;
-  const c = new Chess(s.fen), legal = c.moves({ verbose: true }), v = walk(s.fen, x.pv, mated(x) ? Math.min(9, 2 * x.mate - 1) : 5);
+  const v = walk(s.fen, x.pv, mated(x) ? Math.min(9, 2 * x.mate - 1) : 5);
   if (!v.length) return null;
-  const first = v[0], m = legal.find(z => uci(z) === first.u), after = new Chess(first.f), us = c.turn();
-  const hit = []; // valuable pieces the moved piece now attacks
-  for (const row of after.board()) for (const p of row) if (p && p.color !== us && (VAL[p.type] > VAL[m.piece] || p.type === 'k' || !after.isAttacked(p.square, p.color)) && p.type !== 'p' && after.attackers(p.square, us).includes(m.to)) hit.push(p.type);
-  const got = gain(s.fen, v), check = after.inCheck(), free = m.captured && !c.isAttacked(m.to, us === 'w' ? 'b' : 'w');
+  const first = v[0], legal = new Chess(s.fen).moves({ verbose: true }), { m, hit, check, text: why } = idea(s.fen, x, v);
   const t = mated(x) ? 4 : hit.length > 1 ? 3 : m.captured || check ? 5 : 0;
   const no = s.i >> 1, text = v.map((z, n) => { const p = s.i + n; return (p % 2 === 0 ? `${(p >> 1) + 1}. ` : n ? '' : `${(p >> 1) + 1}... `) + z.san; }).join(' ');
-  const why = mated(x) ? (x.mate === 1 ? 'It is checkmate.' : `It forces checkmate in ${x.mate}.`)
-    : (free ? `The ${NAME[m.captured]} on ${m.to} had no protection.` : hit.length > 1 ? `It attacks the ${hit.map(h => h === 'k' ? 'king' : NAME[h]).slice(0, 2).join(' and the ')} at the same time.` : check ? 'The check leaves them no time to fix their position.' : m.captured ? 'The capture works because of what follows.' : 'It makes a threat they cannot meet.')
-      + (got >= 1 ? ` The line wins ${list(got)}.` : '') + ` You end up ${about(x.cp)}.`;
   return { k: `o-${key}-${s.id.split('/').pop()}-${s.i}`, o: key, t, v: v.map((z, n) => ({ f: z.f, u: z.u, n: `${((s.i + n) >> 1) + 1}${(s.i + n) % 2 ? '...' : '.'} ${z.san}` })),
     s: [{ f: s.fen, g: legal.map(uci), b: first.u, a: first.f }], san: first.san, line: text, why: `They had just played ${s.lastSan}. ${why}`,
     hint: mated(x) ? 'There is a forced checkmate.' : check ? 'Start with a check.' : m.captured ? 'Something can be taken.' : 'Look for a quiet move that makes a threat.',

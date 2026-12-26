@@ -178,7 +178,7 @@ function news(r, p) {
 }
 
 export function setupOpponents(json, h) {
-  hooks = h; $('opp').innerHTML = frame; setupOpenings(mine);
+  hooks = h; $('opp').innerHTML = frame; setupOpenings(mine, json);
   setupPlay(() => cur, async (g, say) => { // a finished practice game becomes puzzles from my mistakes
     const p = player(ME), n = await study(p, { ...g }); await save(p); hooks.puzzles(p); return n;
   }, run);
