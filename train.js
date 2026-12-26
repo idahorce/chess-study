@@ -1,7 +1,7 @@
 // Turns games into puzzles, and keeps players up to date when the app opens.
 import { Chess } from './vendor/chess.js';
 import { checkGame, makePuzzle } from './analyze.js';
-import { book, habits, botMove } from './bot.js';
+import { kitFor, botMove } from './bot.js';
 import { engine } from './engine.js';
 import { ME, players, player, save, sync, addPuzzles } from './store.js';
 
@@ -18,8 +18,8 @@ export async function study(p, g) {
 
 // A practice game the stand-in plays against itself, for when the real games run out.
 async function invent(p) {
-  const kit = { book: book(p.games), habits: habits(p.games).map(x => Math.max(x, 0.06)) }, c = new Chess();
-  while (!c.isGameOver() && c.history().length < 90) c.move((await botMove(c.fen(), c.history().length, kit, engine())).san);
+  const kit = kitFor(p.games), c = new Chess(); // played a little loosely, so there is something to find
+  while (!c.isGameOver() && c.history().length < 90) c.move((await botMove(c, kit, engine(), -0.25)).san);
   return { id: 'made-' + Date.now().toString(36), d: '', o: '', w: Math.random() < 0.5 ? 1 : 0, m: c.history().join(' ') };
 }
 

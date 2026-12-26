@@ -67,11 +67,12 @@ $('weeks').onclick=e=>{const t=e.target.dataset.go;if(t){F=+t;M=0;show('practice
 const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const V={practice:'prac',guide:'guide',plan:'plan',opponents:'opp',settings:'set'};
 function show(v){view=v;for(const k in V)$(V[k]).hidden=v!=k;$('inst').hidden=app||v!='practice';document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v));keep()}
-document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{show(b.dataset.v);scrollTo(0,0)});
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{chose=true;show(b.dataset.v);scrollTo(0,0)});
 // iPhone closes home screen apps in the background, so remember where we were.
 const keep=()=>{if(D.length)put('bp-at',{k:D[i].k,v:view,F,M})},nameOf=d=>d.o==ME?'From your games':d.o?`From ${theirs[d.o]||d.o}'s games`:SN[d.set];
+let chose=false; // true once a tab was tapped, so loading doesn't switch it back
 let held=null; // a place in an opponent's puzzles, kept until those have loaded
-function go(){let a=get('bp-at')||{};if(String(a.k).startsWith('o-')||typeof a.F=='string'){held=a;a={v:a.v}}F=a.F??-1;M=a.M??0;const j=D.findIndex(d=>d.k==a.k);if(j>=0&&S[D[j].k]!=1)load(j);else if(!next(-1))load(0);show(V[a.v]?a.v:'practice')}
+function go(){let a=get('bp-at')||{};if(String(a.k).startsWith('o-')||typeof a.F=='string'){held=a;a={v:a.v}}F=a.F??-1;M=a.M??0;const j=D.findIndex(d=>d.k==a.k);if(j>=0&&S[D[j].k]!=1)load(j);else if(!next(-1))load(0);if(!chose)show(V[a.v]?a.v:'practice')}
 $('board').innerHTML=cells({},true,()=>'','button');
 const json=f=>fetch('data/'+f).then(r=>{if(!r.ok)throw 0;return r.json()});
 const ready=json('puzzles.json').then(j=>{D=j;go()});

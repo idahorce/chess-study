@@ -1,7 +1,7 @@
 // A practice game against a stand-in for the selected opponent.
 import { Chess } from './vendor/chess.js';
 import { parse, cells, mark } from './board.js';
-import { book, habits, botMove } from './bot.js';
+import { kitFor, botMove } from './bot.js';
 import { engine } from './engine.js';
 
 const $ = i => document.getElementById(i);
@@ -9,9 +9,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 
 export function setupPlay(who, review, run) {
   const box = $('game');
-  let c = null, white = true, p = null, kit = null, sel = null, turn = 0, ended = '', src = '', told = '';
+  let c = null, white = true, p = null, kit = null, sel = null, turn = 0, ended = '', src = '', told = '', hard = false;
   const slot = () => 'bot-' + p.key;
-  const keep = () => { try { localStorage.setItem(slot(), JSON.stringify({ white, m: c.history() })); } catch { /* not resumed later */ } };
+  const keep = () => { try { localStorage.setItem(slot(), JSON.stringify({ white, hard, m: c.history() })); } catch { /* not resumed later */ } };
   const mineNow = () => (c.turn() === 'w') === white;
 
   function result() {
@@ -28,10 +28,12 @@ export function setupPlay(who, review, run) {
     $('gs').textContent = told || src; $('gu').disabled = h.length < (white ? 1 : 2) || !!ended; $('gr').hidden = !!over; $('gv').hidden = !over || h.length < 10;
     $('gm').textContent = h.map((m, i) => (i % 2 ? '' : i / 2 + 1 + '.') + m.san).join(' ');
   }
+  const level = () => box.querySelectorAll('[data-h]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.h === '1') === hard));
   async function reply() {
     const id = ++turn; paint();
     if (result() || mineNow()) return;
-    const [mv] = await Promise.all([botMove(c.fen(), c.history().length, kit, engine()), new Promise(ok => setTimeout(ok, 500))]);
+    const t = Date.now(), mv = await botMove(c, kit, engine(), hard ? 0.5 : 0);
+    await new Promise(ok => setTimeout(ok, (mv.known || mv.quick ? 500 : 900 + Math.random() * 1300) - (Date.now() - t)));
     if (id !== turn) return;
     c.move(mv.san); src = mv.known ? `${p.user} has played ${mv.san} in this position.` : ''; keep(); paint();
   }
@@ -41,19 +43,22 @@ export function setupPlay(who, review, run) {
     keep(); reply();
   }
   box.addEventListener('start', () => {
-    p = who(); kit = { book: book(p.games), habits: habits(p.games) };
+    p = who(); kit = kitFor(p.games);
     const name = esc(p.user);
     box.innerHTML = `<button id="gx" style="background:none;padding-left:0">&#8592; Back to ${name}</button><h2 style="overflow-wrap:anywhere">${name}'s bot</h2>
-<p class="dim">Plays the openings ${name} plays, then Stockfish moves with about as many blunders as they make. It is a likeness, not the real player.</p>
+<p class="dim">Plays the openings ${name} plays, then picks moves the way real players near that level do, with about as many mistakes as ${name} makes.</p>
+<div class="seg" role="group" aria-label="Strength"><button data-h="0">Like ${name}</button><button data-h="1">Harder</button></div>
 <div id="gb" class="board" role="group" aria-label="Practice game"></div><h3 id="gt" aria-live="polite" style="margin-top:12px"></h3><p id="gs" class="dim" aria-live="polite" style="min-height:24px"></p>
 <div class="row"><button id="gv" class="main">Make puzzles from my mistakes</button><button id="gu">Take back</button><button id="gr">Resign</button><button id="gw">New game as White</button><button id="gk">New game as Black</button></div>
 <p id="gm" class="dim" style="margin-top:14px"></p>`;
     let o; try { o = JSON.parse(localStorage.getItem(slot())); } catch { /* start over */ }
+    hard = !!o?.hard; level();
     fresh(o?.white ?? true, Array.isArray(o?.m) ? o.m : []);
   });
   box.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'gx') { turn++; box.hidden = true; $('rep').hidden = false; scrollTo(0, 0); return; }
+    if (b.dataset.h) { hard = b.dataset.h === '1'; level(); return keep(); }
     if (b.id === 'gw' || b.id === 'gk') return fresh(b.id === 'gw');
     if (b.id === 'gr') { turn++; ended = `You resigned. ${p.user}'s bot wins.`; sel = null; return paint(); }
     if (b.id === 'gu') { turn++; told = src = ''; do c.undo(); while (c.history().length && !mineNow()); sel = null; keep(); return reply(); }
