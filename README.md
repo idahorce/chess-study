@@ -5,6 +5,7 @@ A chess study app that installs to a phone's home screen and works offline. Plai
 - `app.js`: puzzles, guide, plan, moving progress
 - `opponents.js`: the opponent report, opening lines, importing files
 - `play.js`, `bot.js`, `traits.js`: practice games against a stand-in for an opponent, with weights learned from real moves
+- `openings.js`, `repertoire.js`: the Openings tab, and the lines in it
 - `train.js`: turns games into puzzles, and checks for new games when the app opens
 - `store.js`: saved players on the device, and the chess.com download
 - `scout.js`, `analyze.js`: reading games, comparing players, the Stockfish check (no page access, so they also run in Node)

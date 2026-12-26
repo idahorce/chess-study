@@ -4,6 +4,7 @@ import { parse, white, cells, mark } from './board.js';
 import { ME, Problem, ready, players, player, save, remove, sync, addGames, addPuzzles } from './store.js';
 import { make, refresh, study } from './train.js';
 import { setupPlay } from './play.js';
+import { setupOpenings, refreshOpenings } from './openings.js';
 import { parsePGN, gameFor, mainPlayer, numbers, openings, comparable, matchup, findings, engineNumbers, score } from './scout.js';
 import { judgeWith } from './analyze.js';
 import { engine } from './engine.js';
@@ -66,7 +67,7 @@ async function fromPack(body, say) {
   if (q.month && (!p.month || q.month > p.month)) p.month = q.month;
   p.at = Date.now(); await save(p); say(''); list(); hooks.puzzles(p); open(p);
 }
-function showMine() { const g = mine(); $('myg').textContent = g.length ? `${plural(g.length, 'game')} from ${ME}, newest ${g[0].d}. Opponents are compared with these.` : ''; }
+function showMine() { const g = mine(); refreshOpenings(); $('myg').textContent = g.length ? `${plural(g.length, 'game')} from ${ME}, newest ${g[0].d}. Opponents are compared with these.` : ''; }
 
 function open(p) {
   cur = p; const c = {}; for (const g of p.games) c[g.tc] = (c[g.tc] || 0) + 1;
@@ -177,7 +178,7 @@ function news(r, p) {
 }
 
 export function setupOpponents(json, h) {
-  hooks = h; $('opp').innerHTML = frame;
+  hooks = h; $('opp').innerHTML = frame; setupOpenings(mine);
   setupPlay(() => cur, async (g, say) => { // a finished practice game becomes puzzles from my mistakes
     const p = player(ME), n = await study(p, { ...g }); await save(p); hooks.puzzles(p); return n;
   }, run);

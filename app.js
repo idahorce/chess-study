@@ -4,6 +4,7 @@ import {setupOpponents} from './opponents.js';
 import {explain} from './analyze.js';
 import {engine} from './engine.js';
 import {ME} from './store.js';
+import {openingProgress,addOpeningProgress} from './openings.js';
 const $=i=>document.getElementById(i),TOP=()=>document.querySelector('header').offsetHeight;
 let D=[],S={},C={},i=0,st=0,sel=null,done=false,used=false,wait=0,ln=0,tick=0,LV=[],LB={},name='',W={},B={},hl={},view='practice',F=-1,M=0,xs=0,at=G.map(()=>0);
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -65,7 +66,7 @@ $('weeks').innerHTML=WK.map(([w,h,p,t,a],n)=>`<div class="w"><span class="dim">$
 $('weeks').onchange=e=>{const d=e.target.id;C[d[1]+'-'+d[2]]=e.target.checked;put('bp-plan',C)};
 $('weeks').onclick=e=>{const t=e.target.dataset.go;if(t){F=+t;M=0;show('practice');menu();next(-1);scrollTo(0,0)}};
 const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const V={practice:'prac',guide:'guide',plan:'plan',opponents:'opp',settings:'set'};
+const V={practice:'prac',guide:'guide',plan:'plan',openings:'open',opponents:'opp',settings:'set'};
 function show(v){view=v;for(const k in V)$(V[k]).hidden=v!=k;$('inst').hidden=app||v!='practice';document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v));keep()}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{chose=true;show(b.dataset.v);scrollTo(0,0)});
 // iPhone closes home screen apps in the background, so remember where we were.
@@ -87,12 +88,12 @@ setupOpponents(json,{gone,group:()=>typeof F=='string'?F.slice(2):null,
 
 // Moving progress between the old trainer, this app and backups.
 const best=(a,b)=>!a?b:!b?a:Math.min(a,b);
-$('exp').onclick=async()=>{const t=JSON.stringify({chess:1,s:S,c:C});try{await navigator.clipboard.writeText(t);$('mv').textContent='Copied. Paste it somewhere safe, such as Notes.'}catch{$('code').value=t;$('code').select();$('mv').textContent='Select the code above and copy it.'}};
+$('exp').onclick=async()=>{const t=JSON.stringify({chess:1,s:S,c:C,o:openingProgress()});try{await navigator.clipboard.writeText(t);$('mv').textContent='Copied. Paste it somewhere safe, such as Notes.'}catch{$('code').value=t;$('code').select();$('mv').textContent='Select the code above and copy it.'}};
 $('imp').onclick=()=>{let o;try{o=JSON.parse($('code').value.trim())}catch{}
  if(o?.chess!==1||typeof o.s!='object'||!o.s){$('mv').textContent="That doesn't look like a progress code. Copy the whole code and try again.";return}
  const known=new Set(D.map(d=>String(d.k)));let n=0;for(const [k,v] of Object.entries(o.s))if((known.has(k)||/^o-[\w-]+$/.test(k))&&(v===1||v===2)){S[k]=best(S[k],v);n++}
  for(const [k,v] of Object.entries(o.c||{}))if(v===true&&/^\d-\d$/.test(k)){C[k]=true;const e=$('k'+k.replace('-',''));if(e)e.checked=true}
- save();put('bp-plan',C);$('code').value='';$('mv').textContent=`Added progress for ${n} puzzles.`;menu()};
+ addOpeningProgress(o.o);save();put('bp-plan',C);$('code').value='';$('mv').textContent=`Added progress for ${n} puzzles.`;menu()};
 $('inst2').hidden=app;
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.ready.then(()=>{$('off').textContent='Saved on this device. Everything except getting new games works offline.'})}

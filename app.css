@@ -25,7 +25,7 @@ header div{max-width:1120px;margin:auto;display:flex;align-items:center;justify-
 .to::after{content:"";position:absolute;inset:34%;border-radius:50%;background:#00000030}.to.cap::after{inset:3%;background:none;border:5px solid #00000030}
 .arr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #prac{display:grid;gap:14px 32px}@media(min-width:820px){#prac{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}#pick{grid-column:1/-1}}
-#board,#mb,#gb{max-width:min(100%,62vh);margin:0 auto}
+#board,#mb,#gb,#ob{max-width:min(100%,62vh);margin:0 auto}
 #lp{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;margin:0 0 12px}#lp button{padding:0;font-size:18px}#lp #lg{font-size:16px}#lp p{grid-column:1/-1;margin:0;font-size:15px}
 #meta{font-size:15px;margin:2px 0 0}#msg{min-height:58px;margin:10px 0 14px}.ok{color:var(--ok);font-weight:800;font-size:18px}.no{color:var(--no);font-weight:800;font-size:18px}
 #act button{flex:1 1 auto}
@@ -60,3 +60,6 @@ input:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset
 #set h2{font-size:22px;margin:28px 0 8px}#set h2:first-child{margin-top:6px}
 a{color:inherit}
 #rep td small{white-space:nowrap}
+.back{background:none;padding-left:0}#open h2{font-size:26px;margin-bottom:6px}#ot{min-height:112px;margin:12px 0 8px}#ot h3{margin-bottom:4px}#ot p{margin-bottom:4px}
+.ops{display:grid;gap:4px;margin:8px -10px 0}@media(min-width:760px){.ops{grid-template-columns:1fr 1fr}}.ops button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;text-align:left;background:none;padding:11px 10px;align-content:start;align-items:baseline}.ops span+span{color:var(--dim);font-size:14px;font-weight:400}.ops small{grid-column:1/-1;color:var(--dim);font-size:14px;font-weight:400}.ops i{grid-column:1/-1;height:6px;border-radius:3px;background:#57534d;display:flex;overflow:hidden}.ops b{background:var(--go)}.ops u{background:var(--mid)}.ops span.ok{color:var(--ok);font-size:14px}.ops span.due{color:#f0b35e}
+#open .back+h3{margin-bottom:10px}
