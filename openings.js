@@ -1,7 +1,7 @@
 // The Openings tab: learn a line move by move, then play it from memory. Known lines come back for review.
 import { Chess } from './vendor/chess.js';
 import { parse, cells, mark, arrows } from './board.js';
-import { OPENINGS } from './repertoire.js';
+import { OPENINGS, WHY, ALSO } from './repertoire.js';
 
 const $ = i => document.getElementById(i);
 const pct = v => Math.round(v * 100) + '%';
@@ -70,7 +70,9 @@ function begin(l, quiz) {
   all = false; paint(); if (test) reply();
 }
 const mineAt = i => (i % 2 === 0) === O.white;
-const note = i => line.n[Math.floor(i / 2)];
+const upTo = i => line.moves.slice(0, i + 1).join(' ');
+const note = i => WHY[upTo(i)] || '';
+const also = i => (ALSO[upTo(i)] || '').split(' ').filter(Boolean); // moves that are as good as the one in the line
 const no = i => `${(i >> 1) + 1}${i % 2 ? '...' : '.'} `;
 // What I have played here before, when it was something else.
 function habit(i) {
@@ -90,7 +92,7 @@ function paint() {
   } else {
     const h = yours && habit(at);
     $('ot').innerHTML = end ? `<h3>That is the whole line</h3><p>${note(at - 1)}</p><p>Now play it from memory.</p>`
-      : yours ? `<h3>Play ${no(at)}${pos[at + 1].san}</h3><p>${note(at)}</p>${h ? `<p class="dim">${h}</p>` : ''}` : `<h3>They play ${no(at)}${pos[at + 1].san}</h3><p>${at ? '' : 'White moves first.'}</p>`;
+      : yours ? `<h3>Play ${no(at)}${pos[at + 1].san}</h3><p>${note(at)}</p>${also(at).length ? `<p class="dim">Also good here: ${also(at).join(', ')}.</p>` : ''}${h ? `<p class="dim">${h}</p>` : ''}` : `<h3>They play ${no(at)}${pos[at + 1].san}</h3><p>${at ? '' : 'White moves first.'}</p>`;
     $('oa').innerHTML = `<button id="opv" ${at ? '' : 'disabled'}>Back</button>${end ? '' : '<button id="ofw" class="main">Next move</button>'}<button id="oqz" class="${end ? 'main' : ''}">From memory</button>`;
   }
   $('px').innerHTML = !test && (end || !yours) ? mistakes() : '';
@@ -108,7 +110,9 @@ function tap(sq) {
   const g = new Chess(pos[at].f), x = g.get(sq), want = pos[at + 1];
   if (sel && g.moves({ square: sel, verbose: true }).some(m => m.to === sq)) {
     if (want.u === sel + sq) { msg = `<strong>${want.san}</strong> is right. ${note(at)}`; at++; shown = false; if (at === pos.length - 1) finish(); sel = null; paint(); return reply(); }
-    if (!shown) slips++; shown = true; msg = `The line plays <strong>${want.san}</strong> here. ${note(at)} Play it to go on.`; sel = null;
+    const tried = g.move({ from: sel, to: sq, promotion: 'q' }).san; sel = null;
+    if (!shown && also(at).includes(tried)) { msg = `<strong>${tried}</strong> is a good move here too, so it does not count as a slip. This line plays something else. Can you find it?`; return paint(); }
+    if (!shown) slips++; shown = true; msg = `The line plays <strong>${want.san}</strong> here. ${note(at)} Play it to go on.`;
   } else sel = x && x.color === g.turn() && sel !== sq ? sq : null;
   paint();
 }
